@@ -50,36 +50,74 @@ class Componente {
 private:
     int codigoSerie;
 public:
-    Componente(int c);
-    bool setCodigoSerie(int c);
-    int getCodigoSerie() const;
+    Componente(int c) : codigoSerie(c) {}
+
+    bool setCodigoSerie(int c) {
+        if (c < 1000 || c > 9999) {
+            return false;
+        }
+        codigoSerie = c;
+        return true;
+    }
+
+    int getCodigoSerie() const {
+        return codigoSerie;
+    }
 };
 
 class ComponenteMecanico : virtual public Componente {
 private:
     double pesoKg;
 public:
-    ComponenteMecanico(int c, double p);
-    bool setPesoKg(double p);
-    double getPesoKg() const;
+    ComponenteMecanico(int c, double p) : Componente(c), pesoKg(p) {}
+
+    bool setPesoKg(double p) {
+        if (p <= 0 || p > 50) {
+            return false;
+        }
+        pesoKg = p;
+        return true;
+    }
+
+    double getPesoKg() const {
+        return pesoKg;
+    }
 };
 
 class ComponenteDigital : virtual public Componente {
 private:
     int version;
 public:
-    ComponenteDigital(int c, int v);
-    bool setVersion(int v);
-    int getVersion() const;
+    ComponenteDigital(int c, int v) : Componente(c), version(v) {}
+
+    bool setVersion(int v) {
+        if (v < 1 || v > 99) {
+            return false;
+        }
+        version = v;
+        return true;
+    }
+
+    int getVersion() const {
+        return version;
+    }
 };
 
 class Robot : public ComponenteMecanico, public ComponenteDigital {
 private:
     bool autonomo;
 public:
-    Robot(int c, double p, int v, bool a);
-    void setAutonomo(bool a);
-    bool getAutonomo() const;
+    Robot(int c, double p, int v, bool a)
+        : Componente(c), ComponenteMecanico(c, p), ComponenteDigital(c, v),
+          autonomo(a) {}
+
+    void setAutonomo(bool a) {
+        autonomo = a;
+    }
+
+    bool getAutonomo() const {
+        return autonomo;
+    }
 };
 int main () {
     Robot robot(4821, 12.5, 3, true);

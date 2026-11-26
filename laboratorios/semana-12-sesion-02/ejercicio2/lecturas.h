@@ -9,10 +9,16 @@
 
 std::vector<double> promedioMovil(std::vector<double> lecturas, int ventana) {
     std::vector<double> promedios;
-    int cantidad = lecturas.size();
-    for (int inicio = 0; inicio < cantidad; inicio++) {
+    if (ventana <= 0 ||
+        static_cast<std::size_t>(ventana) > lecturas.size()) {
+        return promedios;
+    }
+
+    const std::size_t anchoVentana = static_cast<std::size_t>(ventana);
+    for (std::size_t inicio = 0;
+         inicio + anchoVentana <= lecturas.size(); ++inicio) {
         double suma = 0.0;
-        for (int j = 0; j < ventana; j++) {
+        for (std::size_t j = 0; j < anchoVentana; ++j) {
             suma = suma + lecturas[inicio + j];
         }
         promedios.push_back(suma / ventana);

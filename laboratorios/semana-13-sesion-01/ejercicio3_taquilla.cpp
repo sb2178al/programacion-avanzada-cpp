@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <iostream>
 #include <mutex>
 #include <thread>
@@ -10,7 +11,7 @@
 // vender todos los asientos a su comprador. Un quinto vendedor vende solo
 // pares de asientos juntos (0 y 1, 2 y 3, ...) a un grupo.
 //
-// TODO: escribe la clase Taquilla, que tiene que funcionar con varios
+// Taquilla debe funcionar con varios
 // hilos a la vez:
 //
 // - Taquilla(int asientos): todos los asientos empiezan libres.
@@ -39,7 +40,57 @@
 // Asientos vendidos: 20000
 // Pares a medias: 0
 
-// TODO: escribe aqui la clase Taquilla.
+class Taquilla {
+private:
+    std::vector<int> duenos;
+    std::mutex candado;
+
+    bool asientoValido(int asiento) const {
+        return asiento >= 0 &&
+               static_cast<std::size_t>(asiento) < duenos.size();
+    }
+
+public:
+    explicit Taquilla(int asientos)
+        : duenos(asientos > 0 ? static_cast<std::size_t>(asientos) : 0, 0) {}
+
+    bool reservar(int asiento, int comprador) {
+        std::lock_guard<std::mutex> guardia(candado);
+        if (!asientoValido(asiento) || comprador <= 0 ||
+            duenos[static_cast<std::size_t>(asiento)] != 0) {
+            return false;
+        }
+        duenos[static_cast<std::size_t>(asiento)] = comprador;
+        return true;
+    }
+
+    bool reservarPar(int a, int b, int comprador) {
+        std::lock_guard<std::mutex> guardia(candado);
+        if (!asientoValido(a) || !asientoValido(b) || a == b ||
+            comprador <= 0 || duenos[static_cast<std::size_t>(a)] != 0 ||
+            duenos[static_cast<std::size_t>(b)] != 0) {
+            return false;
+        }
+        duenos[static_cast<std::size_t>(a)] = comprador;
+        duenos[static_cast<std::size_t>(b)] = comprador;
+        return true;
+    }
+
+    int duenoDe(int asiento) {
+        std::lock_guard<std::mutex> guardia(candado);
+        if (!asientoValido(asiento)) {
+            return 0;
+        }
+        return duenos[static_cast<std::size_t>(asiento)];
+    }
+
+    int vendidos() {
+        std::lock_guard<std::mutex> guardia(candado);
+        return static_cast<int>(std::count_if(
+            duenos.begin(), duenos.end(),
+            [](int comprador) { return comprador != 0; }));
+    }
+};
 
 void vendedor(Taquilla* taquilla, int comprador, int* logradas) {
     for (int asiento = 0; asiento < 20000; asiento++) {

@@ -12,7 +12,7 @@
 // tiempo que nadie puede acotar, puede fallar cuando la memoria esta
 // fragmentada, y un dron en el aire no se puede reiniciar.
 //
-// TODO: escribe la clase BufferCircular, sin new, sin make_unique y sin
+// BufferCircular usa un arreglo fijo: sin new, sin make_unique y sin
 // contenedores de la STL. Guarda las lecturas en un arreglo de tamano fijo
 // (double lecturas[CAPACIDAD];), dentro del objeto.
 //
@@ -40,7 +40,67 @@
 const int CAPACIDAD = 64;
 const int LECTURAS = 1000000;
 
-// TODO: escribe aqui la clase BufferCircular.
+class BufferCircular {
+private:
+    double lecturas[CAPACIDAD]{};
+    int cantidad;
+    int siguiente;
+
+    int indiceMasAntiguo() const {
+        return cantidad == CAPACIDAD ? siguiente : 0;
+    }
+
+public:
+    BufferCircular() : cantidad(0), siguiente(0) {}
+
+    void agregar(double valor) {
+        lecturas[siguiente] = valor;
+        siguiente = (siguiente + 1) % CAPACIDAD;
+        if (cantidad < CAPACIDAD) {
+            ++cantidad;
+        }
+    }
+
+    int getCantidad() const {
+        return cantidad;
+    }
+
+    double masAntigua() const {
+        if (cantidad == 0) {
+            return 0.0;
+        }
+        return lecturas[indiceMasAntiguo()];
+    }
+
+    double promedio() const {
+        if (cantidad == 0) {
+            return 0.0;
+        }
+
+        double suma = 0.0;
+        const int primero = indiceMasAntiguo();
+        for (int i = 0; i < cantidad; ++i) {
+            suma += lecturas[(primero + i) % CAPACIDAD];
+        }
+        return suma / cantidad;
+    }
+
+    double minimo() const {
+        if (cantidad == 0) {
+            return 0.0;
+        }
+
+        double menor = masAntigua();
+        const int primero = indiceMasAntiguo();
+        for (int i = 1; i < cantidad; ++i) {
+            const double lectura = lecturas[(primero + i) % CAPACIDAD];
+            if (lectura < menor) {
+                menor = lectura;
+            }
+        }
+        return menor;
+    }
+};
 
 int main() {
     BufferCircular buffer;

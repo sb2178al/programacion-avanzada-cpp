@@ -182,6 +182,26 @@ Puedes agregar las clases que necesites. Los nombres de esta tabla son obligator
 
 Puedes usar construcciones del lenguaje que no vimos en el curso, siempre que puedas explicarlas en la defensa.
 
+## Compilación y ejecución
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+cmake --build build
+./build/invasores
+./build/simulacion
+ctest --test-dir build --output-on-failure
+```
+
+Controles: `a`/`A` izquierda, `d`/`D` derecha, espacio dispara, `r`/`R`
+reinicia una partida terminada y `q`/`Q` sale.
+
+## Extensión: Centinela
+
+El enemigo `S`, llamado **Centinela**, tiene una vida y vale 30 puntos. Cada
+cuatro cuadros baja una fila y cada veinte cuadros dispara hacia abajo. Aparece
+en al menos una oleada y no modifica la clase `Juego`: `Nivel` lo convierte en
+`Centinela` al leer el carácter `S`.
+
 ### Tu extensión
 
 Agrega un enemigo nuevo, inventado por ti, con su propio carácter en los niveles y su propio movimiento, disparo o puntaje. Para agregarlo, `Juego` no cambia: solo cambian tu clase nueva y el lugar donde un carácter del nivel se convierte en un enemigo. Usa tu enemigo en al menos una oleada y descríbelo en tu `README.md`.

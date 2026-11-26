@@ -11,27 +11,40 @@
 // Laboratorio Integrador II: el reporte de cierre del dia. Se calcula al
 // final, con un solo hilo, sobre la copia de las ventas.
 
-// TODO 8: escribe las cuatro funciones sin ciclos escritos a mano: cada una
-// es un algoritmo de <algorithm> o <numeric> con una lambda.
-
 // La suma del total de todas las ventas.
 inline double totalVendido(std::vector<Venta> ventas) {
-    return 0;
+    return std::accumulate(ventas.begin(), ventas.end(), 0.0,
+                           [](double total, const Venta& venta) {
+                               return total + venta.total;
+                           });
 }
 
 // La venta de mayor total, o vacio si no hay ventas.
 inline std::optional<Venta> ventaMayor(std::vector<Venta> ventas) {
-    return std::nullopt;
+    if (ventas.empty()) {
+        return std::nullopt;
+    }
+    auto mayor = std::max_element(ventas.begin(), ventas.end(),
+                                  [](const Venta& izquierda, const Venta& derecha) {
+                                      return izquierda.total < derecha.total;
+                                  });
+    return *mayor;
 }
 
 // Cuantas ventas tienen un total mayor que limite.
 inline int ventasSobre(std::vector<Venta> ventas, double limite) {
-    return 0;
+    return std::count_if(ventas.begin(), ventas.end(),
+                         [limite](const Venta& venta) {
+                             return venta.total > limite;
+                         });
 }
 
 // Cuantas unidades de ese producto se vendieron en total.
 inline int unidadesVendidas(std::vector<Venta> ventas, int producto) {
-    return 0;
+    return std::accumulate(ventas.begin(), ventas.end(), 0,
+                           [producto](int total, const Venta& venta) {
+                               return total + (venta.producto == producto ? venta.cantidad : 0);
+                           });
 }
 
 // true si ningun id de pedido aparece en dos ventas.

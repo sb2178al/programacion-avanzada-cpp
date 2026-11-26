@@ -16,9 +16,28 @@
 //   una hora, 61 minutos son dos horas.
 // - Ninguna estadia cuesta mas de 500 centavos.
 //
-// Escribe aqui tus pruebas a partir de esta descripcion, antes de abrir
-// cualquier tarifa.h. Compila el mismo archivo contra cada version
-// cambiando la carpeta de -I:
+// Estas pruebas verifican los limites de la descripcion contra cada
+// version, cambiando la carpeta de -I:
 //
 //     g++ -std=c++20 -Wall -Wextra -g -I ejercicio3/version_a ejercicio3/test_tarifa.cpp -lgtest_main -lgtest -pthread -o bin/test_tarifa_a
 //     ./bin/test_tarifa_a
+
+TEST(Tarifa, MinutosNegativosLanzan) {
+    EXPECT_THROW(tarifaEnCentavos(-1), std::invalid_argument);
+}
+
+TEST(Tarifa, PrimerosQuinceMinutosSonGratis) {
+    EXPECT_EQ(tarifaEnCentavos(0), 0);
+    EXPECT_EQ(tarifaEnCentavos(15), 0);
+}
+
+TEST(Tarifa, CobraPorCadaHoraOFraccion) {
+    EXPECT_EQ(tarifaEnCentavos(16), 50);
+    EXPECT_EQ(tarifaEnCentavos(60), 50);
+    EXPECT_EQ(tarifaEnCentavos(61), 100);
+}
+
+TEST(Tarifa, TieneTopeDeQuinientosCentavos) {
+    EXPECT_EQ(tarifaEnCentavos(660), 500);
+    EXPECT_EQ(tarifaEnCentavos(1440), 500);
+}

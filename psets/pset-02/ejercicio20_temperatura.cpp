@@ -26,17 +26,27 @@
 // 26 grados
 
 #include <iostream>
+
 class Temperatura {
 private:
-     double grados;
+    double grados;
 public:
-    Temperatura(double gradosIniciales);
-    double getGrados() const;
-    Temperatura operator+(Temperatura otra) const;
-};
- std::ostream& operator<<(std::ostream& os, Temperatura t);
+    explicit Temperatura(double gradosIniciales) : grados(gradosIniciales) {}
 
- int main() {
+    double getGrados() const {
+        return grados;
+    }
+
+    Temperatura operator+(Temperatura otra) const {
+        return Temperatura(grados + otra.grados);
+    }
+};
+
+std::ostream& operator<<(std::ostream& os, Temperatura t) {
+    return os << t.getGrados() << " grados";
+}
+
+int main() {
     Temperatura t1(20.5);
     Temperatura t2(5.5);
     Temperatura t3 = t1 + t2;
@@ -46,4 +56,5 @@ public:
     std::cout << t3 << std::endl;
 
     return 0;
+}
 

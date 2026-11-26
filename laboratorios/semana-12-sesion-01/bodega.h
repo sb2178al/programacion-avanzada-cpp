@@ -28,13 +28,14 @@ class Bodega {
             if (cantidad <= 0) {
                 throw std::invalid_argument("cantidad no positiva");
             }
-            if (stock[codigo] < cantidad) {
-                if (stock.count(codigo) == 0) {
-                    throw std::out_of_range("codigo desconocido");
-                }
+            auto it = stock.find(codigo);
+            if (it == stock.end()) {
+                throw std::out_of_range("codigo desconocido");
+            }
+            if (it->second < cantidad) {
                 throw std::runtime_error("stock insuficiente");
             }
-            stock[codigo] = stock[codigo] - cantidad;
+            it->second -= cantidad;
         }
 
         int stockDe(int codigo) {

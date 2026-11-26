@@ -68,21 +68,21 @@ public:
         return 3;
     }
 };      
-class alarmadeIntrusion : public Alarma {
+class AlarmaDeIntrusion : public Alarma {
 private:
     int sensores;
 public:
-    alarmadeIntrusion(int s) {
+    AlarmaDeIntrusion(int s) {
         sensores = s;
     }
-    int segundosDeAviso() override {    
+    int segundosDeAviso() override {
         return sensores * 4;
     }
-};  
+};
 
 int main() {
     AlarmaDeIncendio incendio(4);
-    alarmadeIntrusion intrusion(9);
+    AlarmaDeIntrusion intrusion(9);
 
     Alarma* ptrAlarma = &incendio;
     std::cout << "Incendio por puntero, aviso: " << ptrAlarma->segundosDeAviso() << std::endl;

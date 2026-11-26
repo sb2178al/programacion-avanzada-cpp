@@ -1,9 +1,10 @@
 #include <iostream>
+#include <optional>
 #include <vector>
 
 // Reporte de cuanto tiempo estuvo cada placa en el estacionamiento, a
 // partir del registro de entradas y salidas del dia (en minutos desde las
-// 7:00). Compila sin advertencias, y termina antes de tiempo.
+// 7:00). Una placa sin registro se indica explicitamente.
 //
 // Salida esperada:
 // Placa 4521: 95 minutos
@@ -60,8 +61,11 @@ class RegistroDelDia {
         }
 };
 
-int minutosDe(RegistroDelDia* registro, int placa) {
+std::optional<int> minutosDe(RegistroDelDia* registro, int placa) {
     Estadia* estadia = registro->ultimaDe(placa);
+    if (estadia == nullptr) {
+        return std::nullopt;
+    }
     return estadia->getSalida() - estadia->getEntrada();
 }
 
@@ -73,8 +77,14 @@ int main() {
 
     int placas[4] = {4521, 7788, 5555, 3011};
     for (int i = 0; i < 4; i++) {
-        int minutos = minutosDe(&registro, placas[i]);
-        std::cout << "Placa " << placas[i] << ": " << minutos << " minutos" << std::endl;
+        const std::optional<int> minutos = minutosDe(&registro, placas[i]);
+        std::cout << "Placa " << placas[i] << ": ";
+        if (minutos) {
+            std::cout << *minutos << " minutos";
+        } else {
+            std::cout << "sin registro hoy";
+        }
+        std::cout << std::endl;
     }
 
     return 0;
